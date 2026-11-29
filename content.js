@@ -22,6 +22,40 @@ async function calculateStressScore() {
     return totalWeight > 0 ? value / totalWeight : 0;
 }
 
+function getInteractables() {
+    return document.querySelectorAll('button, a, input, select, textarea, [role="button"], [role="link"]');
+}
+
+async function resizeInteractables() {
+    const interactables = getInteractables();
+    const stressScore = await calculateStressScore();
+    let sizeMult = 1;
+    if (stressScore <= 40){
+        sizeMult = 1
+    }
+    else if (stressScore <= 60){
+        sizeMult = 1.05;
+    }
+    else if (stressScore <= 80){
+        sizeMult = 1.1;
+    }
+    else{
+        sizeMult = 1.15;
+    }
+
+    for (let elem of interactables){
+        if (!elem.dataset.originalWidth){
+            const rect = elem.getBoundingClientRect();
+            elem.dataset.originalWidth = rect.width;
+            elem.dataset.originalHeight = rect.height;
+        }
+        
+
+        elem.style.width = `${elem.dataset.originalWidth * sizeMult}px`;
+        elem.style.height = `${elem.dataset.originalHeight * sizeMult}px`;
+    }
+}
+
 
 //ClickstressScore
 document.addEventListener('click', async (event) => {
