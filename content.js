@@ -31,3 +31,29 @@ document.addEventListener('click', (event) => {
 
     chrome.storage.local.set({ stressScore: stressScore });
 });
+
+//TypingErrorStressScore
+const errorKeyPresses = [];
+
+document.addEventListener('keydown', (event) => {
+    const now = Date.now();
+
+    //Remove too old key presses
+    for (let i = 0; i < errorKeyPresses.length; i++) {
+        if (now - errorKeyPresses[i].timestamp > 60000) {
+            errorKeyPresses.splice(i, 1);
+            i--;
+        }
+        else
+            break;
+    }
+
+    if (event.key === "Backspace" || event.key === "Delete")
+        errorKeyPresses.push({ timestamp: now});
+
+    if (errorKeyPresses.length > 2) {
+        let {stressScore = {typingErrorStressScore : 0}} = chrome.storage.local.get("stressScore");
+        stressScore.typingErrorStressScore = Math.min(100, Math.max(errorKeyPresses.length * 25, stressScore.typingErrorStressScore));
+        chrome.storage.local.set({ stressScore: stressScore });
+    }
+});
