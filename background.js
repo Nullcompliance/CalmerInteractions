@@ -52,29 +52,12 @@ async function applyDecay() {
 
     const decayAmount = STRESS_DECAY_RATE * elapsedSeconds;
 
-    /* Frequent tab switches (attention switiching) can be used as a metric for stress.
-    Study: https://ics.uci.edu/~gmark/chi08-mark.pdf
-    Mainly considered a secondary metric, keep impact on stress score low (0.1).
-    */
-    stressScore.tabStressScore = Math.max(0, (stressScore.tabStressScore || 0) - decayAmount);
-
-    /* Short intervals between clicks combined with very little mouse movement can be used as a metric for stress.
-    Study: https://www.sciencedirect.com/science/article/abs/pii/S0925231215010590?via%3Dihub
-    High impact on stress score when this happens: increase stress score quickly, but decay quickly as well.
-    */
-    stressScore.clickStressScore = Math.max(0, (stressScore.clickStressScore || 0) - decayAmount * 2);
-
-    /* Deviaton of mouse movements from a straight line are an indicator of stress with 78% accuracy.
-    Study: https://www.researchgate.net/publication/320161481_Design_and_Lab_Experiment_of_a_Stress_Detection_Service_based_on_Mouse_Movements
-    High impact metric (0.5) since this is a primary metric for stress.
-    */
-    stressScore.mousePathStressScore = Math.max(0, (stressScore.mousePathStressScore || 0) - decayAmount);
-
-    /* Amount of backspace/delete key presses (more than 2 per minute) are an Indicator of stress
-    Study: https://www.sciencedirect.com/science/article/pii/S1532046423000205?via%253Dihub
-    High impact on stress score (0.5) since this is a primary metric.
-    */
-   stressScore.typingErrorStressScore = Math.max(0, (stressScore.typingErrorStressScore || 0) - decayAmount);
+    for (const key in stressScore) {
+        if (key === 'clickStressScore')
+            stressScore[key] = Math.max(0, (stressScore[key] || 0) - decayAmount * 2);
+        else
+            stressScore[key] = Math.max(0, (stressScore[key] || 0) - decayAmount);
+    }
 
     await chrome.storage.local.set({ stressScore: stressScore, lastUpdated: now });
 }
