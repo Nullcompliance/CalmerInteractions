@@ -2,10 +2,12 @@
 
 
 //ClickstressScore
-const clicks = [];
-
-document.addEventListener('click', (event) => {
+document.addEventListener('click', async (event) => {
     const now = Date.now();
+
+    let {clicks = [], stressScore = {}} = await chrome.storage.local.get(["clicks", "stressScore"]);
+
+    stressScore.clickStressScore ??= 0;
 
     //Remove too old clicks
     for (let i = 0; i < clicks.length; i++) {
@@ -18,25 +20,28 @@ document.addEventListener('click', (event) => {
     }
 
     //If this click is too far away from last clear the previous series
-    const dist = Math.sqrt(Math.pow(clicks[clicks.length - 1].x - event.clientX, 2) + Math.pow(clicks[clicks.length - 1].y - event.clientY, 2));
-    if (dist > 50)
-        clicks = [];
+    if (clicks.length > 0) {
+        const dist = Math.sqrt(Math.pow(clicks[clicks.length - 1].x - event.clientX, 2) + Math.pow(clicks[clicks.length - 1].y - event.clientY, 2));
+        if (dist > 50)
+            clicks = [];
+    }
 
     //Add new click
     clicks.push({ timestamp: now, x: event.clientX, y: event.clientY });
 
-    let {stressScore = {clickStressScore : 0}} = chrome.storage.local.get("stressScore");
     if (clicks.length > 2)
         stressScore.clickStressScore = Math.min(100, Math.max(clicks.length * 25, stressScore.clickStressScore));
 
-    chrome.storage.local.set({ stressScore: stressScore });
+    await chrome.storage.local.set({ stressScore: stressScore, clicks: clicks });
 });
 
 //TypingErrorStressScore
-const errorKeyPresses = [];
-
-document.addEventListener('keydown', (event) => {
+document.addEventListener('keydown', async (event) => {
     const now = Date.now();
+
+    const {errorKeyPresses = [], stressScore = {}} = await chrome.storage.local.get(["errorKeyPresses", "stressScore"]);
+
+    stressScore.typingErrorStressScore ??= 0;
 
     //Remove too old key presses
     for (let i = 0; i < errorKeyPresses.length; i++) {
@@ -52,8 +57,9 @@ document.addEventListener('keydown', (event) => {
         errorKeyPresses.push({ timestamp: now});
 
     if (errorKeyPresses.length > 2) {
-        let {stressScore = {typingErrorStressScore : 0}} = chrome.storage.local.get("stressScore");
         stressScore.typingErrorStressScore = Math.min(100, Math.max(errorKeyPresses.length * 25, stressScore.typingErrorStressScore));
-        chrome.storage.local.set({ stressScore: stressScore });
+        await chrome.storage.local.set({ stressScore: stressScore });
     }
+
+    await chrome.storage.local.set({ errorKeyPresses: errorKeyPresses });
 });
