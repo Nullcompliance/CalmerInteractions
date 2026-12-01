@@ -93,6 +93,9 @@ document.addEventListener('click', async (event) => {
 
 //TypingErrorStressScore
 document.addEventListener('keydown', async (event) => {
+    if (!(event.key === "Backspace" || event.key === "Delete"))
+        return;
+
     const now = Date.now();
 
     const {errorKeyPresses = [], stressScore = {}} = await chrome.storage.local.get(["errorKeyPresses", "stressScore"]);
@@ -109,8 +112,7 @@ document.addEventListener('keydown', async (event) => {
             break;
     }
 
-    if (event.key === "Backspace" || event.key === "Delete")
-        errorKeyPresses.push({ timestamp: now});
+    errorKeyPresses.push({ timestamp: now});
 
     if (errorKeyPresses.length > 2) {
         stressScore.typingErrorStressScore = Math.min(100, Math.max(errorKeyPresses.length * 25, stressScore.typingErrorStressScore));
