@@ -99,8 +99,6 @@ function SetTargets(event){
 }
 
 function FilterOnPath(event){
-    const now = Date.now();
-
     for (let i = 0; i < targetInteractables.length; i++){
         let target = targetInteractables[i];
         if (!target.onPath)
@@ -115,6 +113,7 @@ function FilterOnPath(event){
 }
 
 document.addEventListener('mousemove', async (event) => {
+    const now = Date.now();
     //After longer time of no cursor movement get targets again
     if (now - lastMouseUpdate > 1000){
         SetTargets(event);
