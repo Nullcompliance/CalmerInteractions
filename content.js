@@ -56,6 +56,27 @@ async function resizeInteractables() {
     }
 }
 
+function getRelativeElementDimension(elem) {
+    const rect = elem.getBoundingClientRect();
+
+    const dx = lastMouseX - (rect.left + rect.width / 2);
+    const dy = lastMouseY - (rect.top + rect.height / 2);
+
+    const angle = Math.atan2(dy, dx);
+
+    const cos = Math.abs(Math.cos(angle));
+    const sin = Math.abs(Math.sin(angle));
+
+    const distance = Math.min(
+        (rect.width / 2) / cos,
+        (rect.height / 2) / sin
+    );
+
+    return {
+        width: Math.abs(distance * cos) * 2,
+        height: Math.abs(distance * sin) * 2
+    };
+}
 
 //ClickstressScore
 document.addEventListener('click', async (event) => {
