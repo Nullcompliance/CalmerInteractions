@@ -6,7 +6,7 @@ const weights = {
     "typingErrorStressScore" : 0.5
 }
 
-async function calculateStressScore() {
+async function CalculateStressScore() {
     const {stressScore = {}} = await chrome.storage.local.get("stressScore");
     
     let value = 0;
@@ -22,13 +22,13 @@ async function calculateStressScore() {
     return totalWeight > 0 ? value / totalWeight : 0;
 }
 
-function getInteractables() {
+function GetInteractables() {
     return document.querySelectorAll('button, a, input, select, textarea, [role="button"], [role="link"]');
 }
 
-async function resizeInteractables() {
-    const interactables = getInteractables();
-    const stressScore = await calculateStressScore();
+async function ResizeInteractables() {
+    const interactables = GetInteractables();
+    const stressScore = await CalculateStressScore();
     let sizeMult = 1;
     if (stressScore <= 40){
         sizeMult = 1
@@ -56,7 +56,7 @@ async function resizeInteractables() {
     }
 }
 
-function getRelativeElementDimension(elem) {
+function GetRelativeElementDimension(elem) {
     const rect = elem.getBoundingClientRect();
 
     const dx = lastMouseX - (rect.left + rect.width / 2);
@@ -80,59 +80,111 @@ function getRelativeElementDimension(elem) {
 
 //mousePathStressScore
 let lastMouseUpdate = Date.now();
-let lastMouseX = 0;
-let lastMouseY = 0;
+let startOfPathMouseX = 0;
+let startOfPathMouseY = 0;
+let lastMouseX = null;
+let lastMouseY = null;
 const targetInteractables = [];
 
-function SetTargets(event){
+function SetTargets(){
     targetInteractables.length = 0;
-    lastMouseUpdate = Date.now();
-    lastMouseX = event.clientX;
-    lastMouseY = event.clientY;
-    const interactables = getInteractables();
+    const interactables = GetInteractables();
+
+    startOfPathMouseX = lastMouseX;
+    startOfPathMouseY = lastMouseY;
 
     for (let elem of interactables){
-        const dim = getRelativeElementDimension(elem);
-        let pos = {x: elem.getBoundingClientRect().left + dim.width / 2, y: elem.getBoundingClientRect().top + dim.height / 2};
-        targetInteractables.push({pos, dim, onPath: true});
+        const dim = GetRelativeElementDimension(elem);
+        const rect = elem.getBoundingClientRect();
+
+        const pos = {
+            x: rect.left + rect.width / 2,
+            y: rect.top + rect.height / 2
+        };
+        targetInteractables.push({element: elem, pos, dim, onPath: true});
     }
 }
 
 function FilterOnPath(event){
-    for (let i = 0; i < targetInteractables.length; i++){
-        let target = targetInteractables[i];
+    const dx = event.clientX - startOfPathMouseX;
+    const dy = event.clientY - startOfPathMouseY;
+
+    const distanceSquared = dx * dx + dy * dy;
+
+    if (distanceSquared === 0) {
+        return;
+    }
+
+    for (let target of targetInteractables) {
         if (!target.onPath)
             continue;
 
-        const distToPath = Math.abs((target.pos.y - lastMouseY) * (event.clientX - lastMouseX) - (target.pos.x - lastMouseX) * (event.clientY - lastMouseY)) / Math.sqrt(Math.pow(event.clientX - lastMouseX, 2) + Math.pow(event.clientY - lastMouseY, 2));
-        const isOnPath = target.dim.width / 2 > distToPath;
-        if (!isOnPath){
+        const px = target.pos.x - startOfPathMouseX;
+        const py = target.pos.y - startOfPathMouseY;
+
+        const t = (px * dx + py * dy) / distanceSquared;
+
+        //target is before the start of the line or after the end of the line
+        if (t < 0) {
+            target.onPath = false;
+            continue;
+        }
+
+        const closestX = startOfPathMouseX + t * dx;
+        const closestY = startOfPathMouseY + t * dy;
+
+        const dist = Math.hypot(
+            target.pos.x - closestX,
+            target.pos.y - closestY
+        );
+
+        if (dist > target.dim.width / 2){
             target.onPath = false;
         }
     }
 }
 
-document.addEventListener('mousemove', async (event) => {
+document.addEventListener("mousemove", async (event) => {
     const now = Date.now();
     //After longer time of no cursor movement get targets again
-    if (now - lastMouseUpdate > 1000){
-        SetTargets(event);
-    }
-    lastMouseUpdate = now;
+    if (lastMouseX === null || now - lastMouseUpdate > 1000){
+        lastMouseX = event.clientX;
+        lastMouseY = event.clientY;
 
-    FilterOnPath(event);
+        SetTargets();
+    } else{
+        FilterOnPath(event);
+    }
+
+    lastMouseX = event.clientX;
+    lastMouseY = event.clientY;
+    lastMouseUpdate = now;
 });
 
 //ClickstressScore
-document.addEventListener('click', async (event) => {
+document.addEventListener("click", async (event) => {
     const now = Date.now();
-
-    //If the interactables have changed, reset the targets
-    if (targetInteractables.length !== getInteractables().length){
-        SetTargets(event);
-    }
-
     let {clicks = [], stressScore = {}} = await chrome.storage.local.get(["clicks", "stressScore"]);
+
+    //If clicked on an interactable, check if moved directly to it.
+    if (event.target instanceof Element){
+        const target = event.target.closest('button, a, input, select, textarea, [role="button"], [role="link"]');
+        if (target !== null){
+            for (let interactable of targetInteractables){
+                if (interactable.element !== target){
+                    continue;
+                }
+
+                //If didnt move to interactable in a straight line, increase stress score
+                if (!interactable.onPath){
+                    stressScore.mousePathStressScore ??= 0;
+                    stressScore.mousePathStressScore = Math.min(100, stressScore.mousePathStressScore + 10);
+                }
+                break;
+            }
+        }
+        
+    }
 
     stressScore.clickStressScore ??= 0;
 
@@ -163,7 +215,7 @@ document.addEventListener('click', async (event) => {
 });
 
 //TypingErrorStressScore
-document.addEventListener('keydown', async (event) => {
+document.addEventListener("keydown", async (event) => {
     if (!(event.key === "Backspace" || event.key === "Delete"))
         return;
 
@@ -192,3 +244,29 @@ document.addEventListener('keydown', async (event) => {
 
     await chrome.storage.local.set({ errorKeyPresses: errorKeyPresses });
 });
+
+//MutationObserver to detect changes in the DOM and resize interactables accordingly
+const observer = new MutationObserver(() => {
+    UpdateInteractables();
+});
+
+observer.observe(document.body, {
+    childList: true,
+    subtree: true
+});
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "local" && changes.stressScore) {
+        UpdateInteractables();
+    }
+});
+
+async function UpdateInteractables() {
+    await ResizeInteractables();
+
+    if (lastMouseX !== null && lastMouseY !== null) {
+        SetTargets();
+    }
+}
+
+UpdateInteractables();
