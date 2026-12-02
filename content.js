@@ -78,9 +78,60 @@ function getRelativeElementDimension(elem) {
     };
 }
 
+//mousePathStressScore
+let lastMouseUpdate = Date.now();
+let lastMouseX = 0;
+let lastMouseY = 0;
+const targetInteractables = [];
+
+function SetTargets(event){
+    targetInteractables.length = 0;
+    lastMouseUpdate = Date.now();
+    lastMouseX = event.clientX;
+    lastMouseY = event.clientY;
+    const interactables = getInteractables();
+
+    for (let elem of interactables){
+        const dim = getRelativeElementDimension(elem);
+        let pos = {x: elem.getBoundingClientRect().left + dim.width / 2, y: elem.getBoundingClientRect().top + dim.height / 2};
+        targetInteractables.push({pos, dim, onPath: true});
+    }
+}
+
+function FilterOnPath(event){
+    const now = Date.now();
+
+    for (let i = 0; i < targetInteractables.length; i++){
+        let target = targetInteractables[i];
+        if (!target.onPath)
+            continue;
+
+        const distToPath = Math.abs((target.pos.y - lastMouseY) * (event.clientX - lastMouseX) - (target.pos.x - lastMouseX) * (event.clientY - lastMouseY)) / Math.sqrt(Math.pow(event.clientX - lastMouseX, 2) + Math.pow(event.clientY - lastMouseY, 2));
+        const isOnPath = target.dim.width / 2 > distToPath;
+        if (!isOnPath){
+            target.onPath = false;
+        }
+    }
+}
+
+document.addEventListener('mousemove', async (event) => {
+    //After longer time of no cursor movement get targets again
+    if (now - lastMouseUpdate > 1000){
+        SetTargets(event);
+    }
+    lastMouseUpdate = now;
+
+    FilterOnPath(event);
+});
+
 //ClickstressScore
 document.addEventListener('click', async (event) => {
     const now = Date.now();
+
+    //If the interactables have changed, reset the targets
+    if (targetInteractables.length !== getInteractables().length){
+        SetTargets(event);
+    }
 
     let {clicks = [], stressScore = {}} = await chrome.storage.local.get(["clicks", "stressScore"]);
 
