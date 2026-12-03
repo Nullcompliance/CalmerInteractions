@@ -48,8 +48,10 @@ async function applyDecay() {
     const {stressScore = {}, lastUpdated = now} = await chrome.storage.local.get(["stressScore", "lastUpdated"]);
 
     const elapsedSeconds = (now - lastUpdated) / 1000;
-    if (elapsedSeconds <= 0) return;
-
+    if (elapsedSeconds <= 0) {
+        await chrome.storage.local.set({lastUpdated: now });
+        return;
+    }
     const decayAmount = STRESS_DECAY_RATE * elapsedSeconds;
 
     for (const key in stressScore) {
