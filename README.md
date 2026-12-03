@@ -35,3 +35,9 @@ A Browser Extension that increases the size of Interactables when it detects the
 2. Open Chrome and go to chrome://extensions
 3. Enable **Developer mode** (Top Right Corner)
 4. Click **Load Unpacked** and select the extension folder
+
+## Additional Features
+
+- Adapts UI to Browser Settings
+- Animations
+- Color coded UI
