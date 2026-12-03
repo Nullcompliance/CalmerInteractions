@@ -28,3 +28,10 @@ A Browser Extension that increases the size of Interactables when it detects the
   - Description: Amount of backspace/delete key presses (more than 2 per minute) are an Indicator of stress
   - Study: https://www.sciencedirect.com/science/article/pii/S1532046423000205?via%253Dihub
   - Additional Info: High impact on stress score (0.5) since this is a primary metric.
+
+## Instalation Guide
+
+1. Download this Project
+2. Open Chrome and go to chrome://extensions
+3. Enable **Developer mode** (Top Right Corner)
+4. Click **Load Unpacked** and select the extension folder
