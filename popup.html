@@ -2,11 +2,23 @@
 <!doctype html>
 <html>
   <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:opsz@14..32&family=Manrope:wght@200..800&display=swap"
+      rel="stylesheet"
+    />
     <meta charset="utf-8" />
+    <link rel="stylesheet" href="styles.css" />
     <script src="popup.js" defer></script>
-    <title>Calmer Interactions Popup</title>
   </head>
   <body>
-    <h1>Calmer Interactions</h1>
+    <h1 class="title">Calmer Interactions</h1>
+
+    <p>Current estimated stress</p>
+    <h1 id="stressScore" class="stress-score lowStressText">0</h1>
+    <div class="stress-bar-container">
+      <div class="stress-bar-fill lowStress" id="stressBarFill"></div>
+    </div>
   </body>
 </html>

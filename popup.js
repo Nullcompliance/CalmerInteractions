@@ -21,3 +21,31 @@ async function calculateStressScore() {
 
     return totalWeight > 0 ? value / totalWeight : 0;
 }
+
+async function updateStressScoreDisplay() {
+    const stressScore = await calculateStressScore();
+    const stressScoreElement = document.getElementById("stressScore");
+    const stressBarFillElement = document.getElementById("stressBarFill");
+
+    if (stressScore <= 40){
+        stressScoreElement.className = "stress-score lowStressText";
+        stressBarFillElement.className = "stress-bar-fill lowStress";
+    }
+    else if (stressScore <= 60){
+        stressScoreElement.className = "stress-score mediumStressText";
+        stressBarFillElement.className = "stress-bar-fill mediumStress";
+    }
+    else if (stressScore <= 80){
+        stressScoreElement.className = "stress-score highStressText";
+        stressBarFillElement.className = "stress-bar-fill highStress";
+    }
+    else{
+        stressScoreElement.className = "stress-score veryHighStressText";
+        stressBarFillElement.className = "stress-bar-fill veryHighStress";
+    }
+
+    stressScoreElement.textContent = stressScore.toFixed(0);
+    stressBarFillElement.style.width = `${stressScore}%`;
+}
+
+document.addEventListener("DOMContentLoaded", updateStressScoreDisplay);

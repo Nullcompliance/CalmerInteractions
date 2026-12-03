@@ -1,0 +1,95 @@
+body {
+  background-color: #ffffff;
+  color: #111111;
+}
+
+p {
+    font-size: 18px;
+    margin-bottom: 0px;
+    color: #6c6c6c;
+    display: flex;
+    justify-content: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #18181b;
+    color: #f4f4f5;
+  }
+
+  p {
+    color: #a5a5a5;
+  }
+}
+
+body {
+    font-family: "Inter", sans-serif;
+    padding: 20px;
+    width: 300px;
+}
+
+h1 {
+    font-family: "Manrope", sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: center;
+}
+
+
+
+.stress-score {
+    font-family: "Manrope", sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    margin-bottom: 0px;
+    margin-top: 0px;
+    display: flex;
+    justify-content: center;
+}
+
+.lowStress {
+    background-color: #39B826;
+}
+.mediumStress {
+    background-color: #FABE0A;
+}
+.highStress {
+    background-color: #FF8331;
+}
+.veryHighStress {
+    background-color: #DB3939;
+}
+
+.lowStressText {
+    color: #39B826;
+}
+.mediumStressText {
+    color: #FABE0A;
+}
+.highStressText {
+    color: #FF8331;
+}
+.veryHighStressText {
+    color: #DB3939;
+}
+
+.stress-bar-container {
+    width: 90%;
+    height: 20px;
+    background-color: #e0e0e0;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: auto;
+    margin-bottom: 20px;
+    margin-top: 0px;
+    display: flex;
+    justify-content: left;
+}
+
+.stress-bar-fill {
+    height: 100%;
+    width: 0%;
+    transition: width 0.5s ease-in-out;
+}
