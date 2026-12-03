@@ -3,9 +3,11 @@ const MAX_TIME_FOR_SWITCHES = 10000; // 10 seconds
 chrome.tabs.onActivated.addListener(async (activeInfo) => {
 
     // Load Variables from storage
-    const {recentTabSwitches = [],
+    let {recentTabSwitches = [],
         stressScore = {tabStressScore: 0}
     } = await chrome.storage.local.get(["recentTabSwitches", "stressScore"]);
+
+    recentTabSwitches ??= [];
 
     // If multiple tab switches occur in a short time, count only one.
     const timeSinceLastSwitch = recentTabSwitches.length > 0 ? Date.now() - recentTabSwitches[recentTabSwitches.length - 1] : Infinity;
