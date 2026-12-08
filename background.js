@@ -1,3 +1,5 @@
+chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch((error) => console.error(error));
+
 const MAX_TIME_FOR_SWITCHES = 10000; // 10 seconds
 
 chrome.tabs.onActivated.addListener(async (activeInfo) => {

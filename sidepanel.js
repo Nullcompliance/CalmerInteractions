@@ -1,4 +1,4 @@
-//Display Score in popup.html
+// Display Score in sidepanel.html
 const weights = {
     "tabStressScore" : 0.1,
     "clickStressScore" : 0.5,
@@ -61,3 +61,9 @@ async function resetStressScore() {
 }
 
 document.getElementById("resetButton").addEventListener("click", resetStressScore);
+
+chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName === "local" && changes.stressScore) {
+        updateStressScoreDisplay();
+    }
+});

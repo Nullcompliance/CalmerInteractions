@@ -15,7 +15,7 @@ p {
 body {
     font-family: "Inter", sans-serif;
     padding: 20px;
-    width: 300px;
+    width: auto;
 }
 
 h1 {
