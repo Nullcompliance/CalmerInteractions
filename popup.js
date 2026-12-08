@@ -49,3 +49,15 @@ async function updateStressScoreDisplay() {
 }
 
 document.addEventListener("DOMContentLoaded", updateStressScoreDisplay);
+
+async function resetStressScore() {
+    await chrome.storage.local.set({
+        stressScore: {},
+        recentTabSwitches: [],
+        clicks: [],
+        errorKeyPresses: []
+    });
+    updateStressScoreDisplay();
+}
+
+document.getElementById("resetButton").addEventListener("click", resetStressScore);
