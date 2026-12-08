@@ -3,9 +3,10 @@
   "name": "Calmer Interactions",
   "version": "1.0",
   "description": "Increases Size of Interactables to reduce stress.",
-  "permissions": ["storage", "alarms"],
-  "action": {
-    "default_popup": "popup.html"
+  "permissions": ["storage", "alarms", "sidePanel"],
+  "action": {},
+  "side_panel": {
+    "default_path": "sidepanel.html"
   },
   "background": {
     "service_worker": "background.js"

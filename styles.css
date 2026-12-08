@@ -11,21 +11,11 @@ p {
     justify-content: center;
 }
 
-@media (prefers-color-scheme: dark) {
-  body {
-    background-color: #18181b;
-    color: #f4f4f5;
-  }
-
-  p {
-    color: #a5a5a5;
-  }
-}
 
 body {
     font-family: "Inter", sans-serif;
     padding: 20px;
-    width: 300px;
+    width: auto;
 }
 
 h1 {
@@ -92,4 +82,62 @@ h1 {
     height: 100%;
     width: 0%;
     transition: width 0.5s ease-in-out;
+}
+
+.reset-button {
+    display: block;
+    width: 90%;
+    height: 40px;
+    margin: auto;
+    border: none;
+    border-radius: 10px;
+    background-color: #e0e0e0;
+    color: #111111;
+    font-family: "Manrope", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease-in-out;
+}
+
+.reset-button:hover {
+    background-color: #d4d4d4;
+}
+
+.reset-button:active {
+    transform: scale(0.98);
+}
+
+.reset-button:focus-visible {
+    outline: 2px solid #111111;
+    outline-offset: 2px;
+}
+
+
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: #18181b;
+    color: #f4f4f5;
+  }
+
+  p {
+    color: #a5a5a5;
+  }
+  
+  .reset-button {
+    background-color: #27272a;
+    color: #f4f4f5;
+  }
+
+  .reset-button:hover {
+    background-color: #3f3f46;
+  }
+
+  .reset-button:focus-visible {
+    outline-color: #f4f4f5;
+  }
+
+  .stress-bar-container {
+    background-color: #27272a;
+  }
 }
